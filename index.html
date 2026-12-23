@@ -33,6 +33,7 @@ button{font:500 13px 'IBM Plex Sans Arabic',Tahoma,sans-serif;border:1px solid #
 button:focus-visible,input:focus-visible{outline:2px solid #D5A94D;outline-offset:2px}
 button.ok{background:#168B75;border-color:#168B75;color:#fff}button.gold{background:#D5A94D;border-color:#D5A94D;color:#10243B}button.bad{border-color:#A33A3A;color:#F3A5A5}
 button:disabled{opacity:.5}
+.wa{display:inline-block;background:#25D366;color:#0B2E17;font-weight:700;font-size:13px;text-decoration:none;border-radius:9px;padding:9px 14px}
 .empty{text-align:center;color:#9FB3C8;padding:50px 0}.err{color:#F3A5A5}
 dialog{background:#132B45;color:#EAF0F6;border:1px solid #2F5074;border-radius:16px;padding:20px;width:min(460px,92vw);max-height:80vh}
 dialog::backdrop{background:rgba(0,0,0,.6)}
@@ -48,7 +49,7 @@ dialog li{padding:6px 0;border-bottom:1px solid #22405F;list-style:none}dialog u
 var API = 'https://script.google.com/macros/s/AKfycbwJOFow44O97mpDQFkqQw_YJs-Z8dfepGgosxiq-G-0ill3fHFPlZGvjD7faxfk5IRPWg/exec';
 var FIRST = false, KEY = '';
 try { KEY = sessionStorage.getItem('adm') || ''; } catch (e) {}
-var tab = 'new', DB = { users: [], requests: [] }, CERTS = null, VURL = '';
+var tab = 'new', DB = { users: [], requests: [], resets: [] }, CERTS = null, VURL = '';
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
 function api(body) {
@@ -78,7 +79,7 @@ function contact(u) { return '<div class="meta"><span class="ltr">' + esc(u.phon
 function mailLine(u) { return u.mail ? '<div class="meta' + (u.mail.indexOf('فشل') === 0 ? ' err' : '') + '">إيميل الدفع: ' + esc(u.mail) + '</div>' : ''; }
 function newCard(u, i) {
   return '<div class="card"><div class="top"><div><div class="name">' + esc(u.fullName) + '</div>' + contact(u) + '<div class="meta">طلب التسجيل: ' + esc(u.createdAt) + '</div>' + mailLine(u) + '</div>' + badge(u.status) + '</div>' +
-    '<div class="acts">' + btn('ok', 'قبول', 'status', i, 'approved') + btn('bad', 'رفض', 'status', i, 'rejected') + btn('', 'ابعت إيميل الدفع تاني', 'mail', i) + '</div></div>';
+    '<div class="acts">' + btn('ok', 'قبول', 'status', i, 'approved') + btn('bad', 'رفض', 'status', i, 'rejected') + (u.pay ? '<a class="wa" target="_blank" rel="noreferrer" href="' + esc(u.pay) + '">بيانات الدفع واتساب</a>' : '') + btn('', 'ابعت إيميل الدفع تاني', 'mail', i) + '</div></div>';
 }
 function userCard(u, i) {
   var p = u.progress, h = '<div class="card"><div class="top"><div><div class="name">' + esc(u.fullName) + '</div>' + contact(u) + '</div>' + badge(u.status) + '</div>';
@@ -89,12 +90,20 @@ function userCard(u, i) {
   h += '<div class="acts">';
   if (u.status === 'approved') h += btn('bad', 'حظر', 'status', i, 'blocked') + btn('gold', 'تجديد الاشتراك', 'renew', i);
   else h += btn('ok', u.status === 'blocked' ? 'فك الحظر' : 'قبول', 'status', i, 'approved');
-  return h + btn('', 'سجل الدخول', 'hist', i, 'login') + btn('', 'سجل التجديد', 'hist', i, 'renew') + '</div></div>';
+  return h + btn('', 'سجل الدخول', 'hist', i, 'login') + btn('', 'سجل التجديد', 'hist', i, 'renew') + btn('', 'كلمة سر مؤقتة', 'temp', i, 'u') + '</div></div>';
 }
 function reqCard(r, i) {
   return '<div class="card"><div class="name">' + esc(r.fullName) + '</div><div class="meta"><span class="ltr">' + esc(r.phone) + '</span> · ' + esc(r.at) + '</div>' +
     '<p style="margin:10px 0 0">عايز يفتح من: <b>' + esc(r.device) + '</b><br><span class="meta">الجهاز الحالي: ' + (esc(r.current) || 'مفيش') + '</span></p>' +
     '<div class="acts">' + btn('ok', 'انقله للجهاز الجديد', 'device', i, 'move') + btn('gold', 'اسمح بالجهازين', 'device', i, 'add') + btn('bad', 'رفض', 'device', i, 'reject') + '</div></div>';
+}
+function resetCard(r, i) {
+  return '<div class="card"><div class="name">' + esc(r.fullName) + '</div><div class="meta"><span class="ltr">' + esc(r.phone) + '</span> · طلب كلمة سر جديدة ' + esc(r.at) + '</div>' +
+    '<div class="acts">' + btn('ok', 'طلّع كلمة سر مؤقتة', 'temp', i, 'r') + btn('bad', 'رفض', 'noreset', i) + '</div></div>';
+}
+function showTemp(d) {
+  show('<b>كلمة المرور المؤقتة لـ ' + esc(d.name) + '</b><p class="ltr" style="font-size:30px;font-weight:700;letter-spacing:4px;text-align:center;background:#0C1B2D;border-radius:12px;padding:12px;margin:14px 0;user-select:all">' + esc(d.temp) + '</p><p class="meta">صالحة ' + d.hours + ' ساعة، ومش هتظهر تاني بعد ما تقفل. ابعتها على رقمه المسجل بس، مش لأي رقم تاني يكلمك.</p>' +
+    (d.whatsapp ? '<a target="_blank" rel="noreferrer" href="' + esc(d.whatsapp) + '" style="display:block;background:#25D366;color:#0B2E17;font-weight:700;text-align:center;text-decoration:none;border-radius:10px;padding:12px">ابعتها واتساب على رقمه المسجل</a>' : '<p class="err">الرقم المسجل مش مصري أو من غير كود الدولة، فابعتها له بنفسك.</p>'));
 }
 function certCard(c, i) {
   return '<div class="card"><div class="top"><div><div class="name ltr">' + esc(c.serial) + '</div><div>' + esc(c.fullName) + '</div><div class="meta">' + esc(c.course) + ' · ' + c.score + '% · ' + esc(c.at) + '</div><div class="meta"><span class="ltr">' + esc(c.phone) + '</span> · <span class="ltr">' + esc(c.email) + '</span></div></div>' + badge(c.status) + '</div>' +
@@ -108,12 +117,13 @@ function list(arr, keep, card, empty) {
 }
 function draw() {
   var n = DB.users.filter(function (u) { return u.status === 'pending'; }).length;
-  $('nav').innerHTML = [['new', 'طلبات التسجيل', n], ['dev', 'طلبات الأجهزة', DB.requests.length], ['all', 'كل المسجلين', 0], ['certs', 'الشهادات', 0], ['set', 'الإعدادات', 0]].map(function (t) {
+  $('nav').innerHTML = [['new', 'طلبات التسجيل', n], ['dev', 'طلبات الأجهزة', DB.requests.length], ['pass', 'كلمات السر', DB.resets.length], ['all', 'كل المسجلين', 0], ['certs', 'الشهادات', 0], ['set', 'الإعدادات', 0]].map(function (t) {
     return '<button data-tab="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + t[1] + (t[2] ? '<b>' + t[2] + '</b>' : '') + '</button>';
   }).join('');
   var h;
   if (tab === 'new') h = list(DB.users, function (u) { return u.status === 'pending' && match(u, UK); }, newCard, 'مفيش طلبات تسجيل جديدة');
   else if (tab === 'dev') h = list(DB.requests, function (r) { return match(r, ['fullName', 'phone', 'device']); }, reqCard, 'مفيش طلبات أجهزة');
+  else if (tab === 'pass') h = list(DB.resets, function (r) { return match(r, ['fullName', 'phone']); }, resetCard, 'مفيش طلبات كلمات سر');
   else if (tab === 'all') h = list(DB.users, function (u) { return match(u, UK); }, userCard, 'مفيش مسجلين');
   else if (tab === 'set') h = '<div class="card"><div class="name">واتساب التفعيل</div><p class="meta">اكتب اليوزر نيم أو الرقم. زرار واتساب بيظهر للمستخدم بعد التسجيل وفي إيميل الدفع. لو سيبته فاضي الزرار بيختفي.</p><input id="wa" class="ltr" value="' + esc(DB.whatsapp) + '" placeholder="username" aria-label="واتساب">' + btn('gold', 'حفظ', 'wa', 0) + (DB.whatsapp ? ' <a class="meta" style="color:#D5A94D;margin-inline-start:10px" target="_blank" href="https://wa.me/' + esc(DB.whatsapp) + '">جرّب اللينك</a>' : '') + '</div><div class="card"><div class="name">الاشتراك: ' + esc(DB.price) + ' جنيه</div><div class="meta">باقي من رصيد الإيميلات النهارده: ' + esc(DB.mailQuota) + '</div></div>';
   else if (!CERTS) h = '<div class="empty">جارٍ التحميل...</div>';
@@ -129,7 +139,7 @@ function show(html, okLabel, onOk) {
   if (!$('dlg').open) $('dlg').showModal();
 }
 function run(b, fn, args) { b.disabled = true; b.textContent = 'لحظة...'; call(fn, args, reload); }
-var RES = { ok: 'دخول ناجح ✅', blocked: 'حاول يدخل وهو محظور 🚫', wrong_password: 'كلمة سر غلط ❌', not_approved: 'لسه مش متوافق عليه ⏳', device_pending: 'حاول من جهاز جديد 📱', device_rejected: 'حاول من جهاز مرفوض 📵' };
+var RES = { ok: 'دخول ناجح ✅', blocked: 'حاول يدخل وهو محظور 🚫', wrong_password: 'كلمة سر غلط ❌', not_approved: 'لسه مش متوافق عليه ⏳', device_pending: 'حاول من جهاز جديد 📱', device_rejected: 'حاول من جهاز مرفوض 📵', password_changed: 'غيّر كلمة السر 🔒' };
 
 document.addEventListener('click', function (e) {
   var t = e.target.closest('[data-tab]');
@@ -143,6 +153,12 @@ document.addEventListener('click', function (e) {
       if (x === 'approved') go();
       else show('<b>' + (x === 'blocked' ? 'حظر ' : 'رفض ') + esc(u.fullName) + '؟</b><p>مش هيقدر يستخدم التطبيق لحد ما ترجّعه.</p>', 'تأكيد', go);
       break;
+    case 'temp':
+      var who = x === 'r' ? DB.resets[i] : u;
+      b.disabled = true; b.textContent = 'لحظة...';
+      call('adminIssueTemp', [who.phone], function (d) { showTemp(d); load(); });
+      break;
+    case 'noreset': run(b, 'adminRejectReset', [DB.resets[i].phone]); break;
     case 'mail': run(b, 'adminResendMail', [u.phone]); break;
     case 'wa': run(b, 'adminSetWhatsapp', [$('wa').value]); break;
     case 'device': run(b, 'adminDevice', [r.row, r.phone, x]); break;
