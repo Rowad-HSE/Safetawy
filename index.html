@@ -4,69 +4,177 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#10243B">
 <title>SAFETAWY — لوحة التحكم</title>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#10243B;color:#EAF0F6;font:16px/1.7 'IBM Plex Sans Arabic',Tahoma,sans-serif;padding:24px 18px}
-main{width:100%;max-width:420px}
-.brand{font:700 22px/1.3 Cinzel,serif;letter-spacing:.08em;color:#D5A94D;text-align:center;direction:ltr}
-h1{font-size:26px;line-height:1.4;text-align:center;margin:8px 0 24px}
-p{color:#AFC0D1;margin:0 0 16px}
-label{display:block;font-weight:500;margin-bottom:6px}
-input{width:100%;height:54px;border-radius:12px;border:2px solid #35567A;background:#0B1A2B;color:#fff;font:15px 'IBM Plex Sans Arabic',sans-serif;padding:0 14px;direction:ltr}
-.go{display:block;width:100%;min-height:56px;margin-top:14px;border:0;border-radius:12px;background:#D5A94D;color:#10243B;font:700 18px/56px 'IBM Plex Sans Arabic',sans-serif;text-align:center;text-decoration:none;cursor:pointer}
-.alt{display:block;margin:18px auto 0;background:none;border:0;color:#AFC0D1;font:15px 'IBM Plex Sans Arabic',sans-serif;text-decoration:underline;cursor:pointer;padding:8px}
-input:focus,.go:focus-visible,.alt:focus-visible{outline:3px solid #D5A94D;outline-offset:3px}
-.err{color:#F3A5A5;margin:10px 0 0;min-height:1.7em}
-[hidden]{display:none!important}
+body{font:15px/1.6 'IBM Plex Sans Arabic',Tahoma,sans-serif;background:#0C1B2D;color:#EAF0F6;margin:0}
+header{background:#10243B;border-bottom:1px solid #22405F;padding:18px 20px 0;position:sticky;top:0;z-index:2}
+.wrap{max-width:980px;margin:auto}
+h1{font-size:20px;margin:0 0 14px;color:#D5A94D}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:#9FB3C8;padding:10px 14px;white-space:nowrap}
+nav button.on{color:#fff;border-color:#D5A94D}
+nav b{background:#D5A94D;color:#10243B;border-radius:20px;padding:1px 8px;font-size:12px;margin-inline-start:6px}
+main{padding:18px 20px 60px}
+input{width:100%;font:inherit;background:#10243B;border:1px solid #2F5074;color:#fff;border-radius:10px;padding:11px 14px;margin-bottom:14px}
+.card{background:#132B45;border:1px solid #22405F;border-radius:14px;padding:16px;margin-bottom:12px}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.name{font-weight:700;font-size:16px}
+.meta{color:#9FB3C8;font-size:13px;overflow-wrap:anywhere}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.st{padding:2px 12px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;background:#D5A94D;color:#10243B}
+.st.approved,.st.valid{background:#168B75;color:#fff}.st.rejected,.st.revoked{background:#A33A3A;color:#fff}.st.blocked{background:#5B6673;color:#fff}
+.bar{height:7px;background:#0C1B2D;border-radius:9px;overflow:hidden;margin:10px 0 4px}.bar i{display:block;height:100%;background:#D5A94D}
+.dev{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #22405F;padding-top:8px;margin-top:10px;font-size:13px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{font:500 13px 'IBM Plex Sans Arabic',Tahoma,sans-serif;border:1px solid #2F5074;background:transparent;color:#EAF0F6;border-radius:9px;padding:8px 14px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #D5A94D;outline-offset:2px}
+button.ok{background:#168B75;border-color:#168B75;color:#fff}button.gold{background:#D5A94D;border-color:#D5A94D;color:#10243B}button.bad{border-color:#A33A3A;color:#F3A5A5}
+button:disabled{opacity:.5}
+.empty{text-align:center;color:#9FB3C8;padding:50px 0}.err{color:#F3A5A5}
+dialog{background:#132B45;color:#EAF0F6;border:1px solid #2F5074;border-radius:16px;padding:20px;width:min(460px,92vw);max-height:80vh}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog li{padding:6px 0;border-bottom:1px solid #22405F;list-style:none}dialog ul{padding:0;margin:10px 0}
 </style>
 </head>
 <body>
-<main>
-  <div class="brand">SAFETAWY ACADEMY</div>
-  <h1>لوحة التحكم</h1>
-
-  <form id="setup" hidden>
-    <p>أول مرة على الجهاز ده: الصق لينك لوحة التحكم. هيتحفظ على جهازك بس، والمرات الجاية هتفتح لوحدها.</p>
-    <label for="link">لينك لوحة التحكم</label>
-    <input id="link" type="password" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/...">
-    <button class="go">حفظ وفتح اللوحة</button>
-    <p class="err" id="err" role="alert"></p>
-  </form>
-
-  <div id="open" hidden>
-    <p style="text-align:center" id="msg">بنفتح اللوحة...</p>
-    <a class="go" id="go" rel="noreferrer">افتح اللوحة</a>
-    <button class="alt" id="change" type="button">تغيير اللينك المحفوظ</button>
-  </div>
-</main>
+<header><div class="wrap"><h1>SAFETAWY ACADEMY — لوحة التحكم</h1><nav id="nav"></nav></div></header>
+<main class="wrap"><input id="q" placeholder="ابحث بالاسم أو الموبايل أو الإيميل أو رقم الشهادة" aria-label="بحث"><div id="list" aria-live="polite"></div></main>
+<dialog id="dlg"><div id="dlgBody"></div><div class="acts" id="dlgActs"></div></dialog>
 <script>
-// الملف ده عام على GitHub: ماتكتبش فيه لينك اللوحة ولا الباسورد
-var KEY = 'safetawy_admin_link', timer;
-var RE = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\?admin=[\w-]+$/;
+// الملف ده عام: مافيهوش أي باسورد ولا لينك سري، وماتكتبش فيه حاجة منهم
+var API = 'https://script.google.com/macros/s/AKfycbwJOFow44O97mpDQFkqQw_YJs-Z8dfepGgosxiq-G-0ill3fHFPlZGvjD7faxfk5IRPWg/exec';
+var FIRST = false, KEY = '';
+try { KEY = sessionStorage.getItem('adm') || ''; } catch (e) {}
+var tab = 'new', DB = { users: [], requests: [] }, CERTS = null, VURL = '';
 var $ = function (id) { return document.getElementById(id); };
-function read() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
-function setup() { clearTimeout(timer); $('open').hidden = true; $('setup').hidden = false; $('link').value = ''; $('link').focus(); }
-function ready(url) {
-  $('setup').hidden = true; $('open').hidden = false; $('go').href = url;
-  timer = setTimeout(function () { location.href = url; }, 1200);
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+function api(body) {
+  return fetch(API, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }, function () { throw new Error('مفيش اتصال بالسيرفر. اتأكد من النت وجرّب تاني.'); })
+    .then(function (r) { if (!r.ok) throw new Error(r.error || 'حصلت مشكلة'); return r.result; });
 }
-$('setup').onsubmit = function (e) {
-  e.preventDefault();
-  var url = $('link').value.trim();
-  if (!RE.test(url)) { $('err').textContent = 'ده مش لينك اللوحة. انسخه كامل، ولازم يكون فيه ‎admin=‎ في آخره.'; return; }
-  try { localStorage.setItem(KEY, url); } catch (x) {}
-  $('err').textContent = '';
-  ready(url);
-};
-$('change').onclick = setup;
-// لو رجعت من اللوحة بزرار الرجوع، ماتفتحش تاني لوحدها
-window.addEventListener('pageshow', function (e) { if (e.persisted) { clearTimeout(timer); $('msg').textContent = 'اللينك محفوظ على الجهاز ده.'; } });
-var saved = read();
-if (RE.test(saved)) ready(saved); else setup();
+function call(fn, args, done) {
+  api({ action: 'admin', fn: fn, args: args || [], session: KEY }).then(done, function (e) {
+    if (e.message === 'SESSION') { login(); return; }
+    show('<b class="err">حصل خطأ</b><p>' + esc(e.message) + '</p>');
+    draw();
+  });
+}
+function load() { call('adminLoad', [], function (d) { DB = d; draw(); }); }
+function loadCerts() { call('adminCerts', [], function (d) { CERTS = d.certs; VURL = d.verifyUrl; draw(); }); }
+function reload() { load(); if (CERTS || tab === 'certs') loadCerts(); }
+
+var ST = { approved: 'مقبول', rejected: 'مرفوض', blocked: 'محظور', pending: 'قيد الانتظار', valid: 'سارية', revoked: 'ملغاة' };
+function badge(s) { return '<span class="st ' + esc(s) + '">' + (ST[s] || esc(s)) + '</span>'; }
+function btn(cls, label, act, i, extra) { return '<button class="' + cls + '" data-act="' + act + '" data-i="' + i + '"' + (extra != null ? ' data-x="' + extra + '"' : '') + '>' + label + '</button>'; }
+function match(o, keys) {
+  var q = $('q').value.trim().toLowerCase();
+  return !q || keys.some(function (k) { return String(o[k]).toLowerCase().indexOf(q) !== -1; });
+}
+function contact(u) { return '<div class="meta"><span class="ltr">' + esc(u.phone) + '</span> · <span class="ltr">' + esc(u.email) + '</span> · خبرة ' + esc(u.yearsExp) + ' سنة</div>'; }
+
+function mailLine(u) { return u.mail ? '<div class="meta' + (u.mail.indexOf('فشل') === 0 ? ' err' : '') + '">إيميل الدفع: ' + esc(u.mail) + '</div>' : ''; }
+function newCard(u, i) {
+  return '<div class="card"><div class="top"><div><div class="name">' + esc(u.fullName) + '</div>' + contact(u) + '<div class="meta">طلب التسجيل: ' + esc(u.createdAt) + '</div>' + mailLine(u) + '</div>' + badge(u.status) + '</div>' +
+    '<div class="acts">' + btn('ok', 'قبول', 'status', i, 'approved') + btn('bad', 'رفض', 'status', i, 'rejected') + btn('', 'ابعت إيميل الدفع تاني', 'mail', i) + '</div></div>';
+}
+function userCard(u, i) {
+  var p = u.progress, h = '<div class="card"><div class="top"><div><div class="name">' + esc(u.fullName) + '</div>' + contact(u) + '</div>' + badge(u.status) + '</div>';
+  h += p ? '<div class="bar"><i style="width:' + Number(p.percent) + '%"></i></div><div class="meta">التقدم ' + p.percent + '% (' + p.done + ' من ' + p.total + ' درس) · ' + esc(p.level) + ' · ' + p.xp + ' XP · ' + p.certs + ' شهادة · آخر مزامنة ' + esc(p.at) + '</div>'
+    : '<div class="meta" style="margin-top:8px">لسه مفيش تقدم متسجل</div>';
+  h += '<div class="meta">آخر دخول: ' + (esc(u.lastLogin) || 'لسه مادخلش') + ' · آخر تجديد: ' + (esc(u.lastRenewal) || 'مفيش') + '</div>';
+  u.devices.forEach(function (d, k) { h += '<div class="dev"><span>📱 ' + esc(d.name) + ' <span class="meta">من ' + esc(d.at) + '</span></span>' + btn('bad', 'فك الربط', 'unbind', i, k) + '</div>'; });
+  h += '<div class="acts">';
+  if (u.status === 'approved') h += btn('bad', 'حظر', 'status', i, 'blocked') + btn('gold', 'تجديد الاشتراك', 'renew', i);
+  else h += btn('ok', u.status === 'blocked' ? 'فك الحظر' : 'قبول', 'status', i, 'approved');
+  return h + btn('', 'سجل الدخول', 'hist', i, 'login') + btn('', 'سجل التجديد', 'hist', i, 'renew') + '</div></div>';
+}
+function reqCard(r, i) {
+  return '<div class="card"><div class="name">' + esc(r.fullName) + '</div><div class="meta"><span class="ltr">' + esc(r.phone) + '</span> · ' + esc(r.at) + '</div>' +
+    '<p style="margin:10px 0 0">عايز يفتح من: <b>' + esc(r.device) + '</b><br><span class="meta">الجهاز الحالي: ' + (esc(r.current) || 'مفيش') + '</span></p>' +
+    '<div class="acts">' + btn('ok', 'انقله للجهاز الجديد', 'device', i, 'move') + btn('gold', 'اسمح بالجهازين', 'device', i, 'add') + btn('bad', 'رفض', 'device', i, 'reject') + '</div></div>';
+}
+function certCard(c, i) {
+  return '<div class="card"><div class="top"><div><div class="name ltr">' + esc(c.serial) + '</div><div>' + esc(c.fullName) + '</div><div class="meta">' + esc(c.course) + ' · ' + c.score + '% · ' + esc(c.at) + '</div><div class="meta"><span class="ltr">' + esc(c.phone) + '</span> · <span class="ltr">' + esc(c.email) + '</span></div></div>' + badge(c.status) + '</div>' +
+    '<div class="acts">' + (c.status === 'valid' ? btn('bad', 'إلغاء الشهادة', 'cert', i, 'revoked') : btn('ok', 'إرجاع الشهادة', 'cert', i, 'valid')) + '</div></div>';
+}
+var UK = ['fullName', 'phone', 'email'];
+function list(arr, keep, card, empty) {
+  var h = '';
+  arr.forEach(function (o, i) { if (keep(o)) h += card(o, i); });
+  return h || '<div class="empty">' + empty + '</div>';
+}
+function draw() {
+  var n = DB.users.filter(function (u) { return u.status === 'pending'; }).length;
+  $('nav').innerHTML = [['new', 'طلبات التسجيل', n], ['dev', 'طلبات الأجهزة', DB.requests.length], ['all', 'كل المسجلين', 0], ['certs', 'الشهادات', 0], ['set', 'الإعدادات', 0]].map(function (t) {
+    return '<button data-tab="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + t[1] + (t[2] ? '<b>' + t[2] + '</b>' : '') + '</button>';
+  }).join('');
+  var h;
+  if (tab === 'new') h = list(DB.users, function (u) { return u.status === 'pending' && match(u, UK); }, newCard, 'مفيش طلبات تسجيل جديدة');
+  else if (tab === 'dev') h = list(DB.requests, function (r) { return match(r, ['fullName', 'phone', 'device']); }, reqCard, 'مفيش طلبات أجهزة');
+  else if (tab === 'all') h = list(DB.users, function (u) { return match(u, UK); }, userCard, 'مفيش مسجلين');
+  else if (tab === 'set') h = '<div class="card"><div class="name">واتساب التفعيل</div><p class="meta">اكتب اليوزر نيم أو الرقم. زرار واتساب بيظهر للمستخدم بعد التسجيل وفي إيميل الدفع. لو سيبته فاضي الزرار بيختفي.</p><input id="wa" class="ltr" value="' + esc(DB.whatsapp) + '" placeholder="username" aria-label="واتساب">' + btn('gold', 'حفظ', 'wa', 0) + (DB.whatsapp ? ' <a class="meta" style="color:#D5A94D;margin-inline-start:10px" target="_blank" href="https://wa.me/' + esc(DB.whatsapp) + '">جرّب اللينك</a>' : '') + '</div><div class="card"><div class="name">الاشتراك: ' + esc(DB.price) + ' جنيه</div><div class="meta">باقي من رصيد الإيميلات النهارده: ' + esc(DB.mailQuota) + '</div></div>';
+  else if (!CERTS) h = '<div class="empty">جارٍ التحميل...</div>';
+  else h = (VURL ? '<p class="meta">صفحة التحقق العامة: <a style="color:#D5A94D" target="_blank" href="' + esc(VURL) + '">افتح الصفحة</a></p>' : '') + list(CERTS, function (c) { return match(c, ['serial', 'fullName', 'phone', 'email', 'course']); }, certCard, 'مفيش شهادات');
+  $('q').hidden = tab === 'set';
+  $('list').innerHTML = h;
+}
+function show(html, okLabel, onOk) {
+  $('dlgBody').innerHTML = html;
+  $('dlgActs').innerHTML = '';
+  if (okLabel) { var b = document.createElement('button'); b.className = 'gold'; b.textContent = okLabel; b.onclick = function () { $('dlg').close(); onOk(); }; $('dlgActs').appendChild(b); }
+  var c = document.createElement('button'); c.textContent = okLabel ? 'رجوع' : 'إغلاق'; c.onclick = function () { $('dlg').close(); }; $('dlgActs').appendChild(c);
+  if (!$('dlg').open) $('dlg').showModal();
+}
+function run(b, fn, args) { b.disabled = true; b.textContent = 'لحظة...'; call(fn, args, reload); }
+var RES = { ok: 'دخول ناجح ✅', blocked: 'حاول يدخل وهو محظور 🚫', wrong_password: 'كلمة سر غلط ❌', not_approved: 'لسه مش متوافق عليه ⏳', device_pending: 'حاول من جهاز جديد 📱', device_rejected: 'حاول من جهاز مرفوض 📵' };
+
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('[data-tab]');
+  if (t) { tab = t.dataset.tab; if (tab === 'certs' && !CERTS) loadCerts(); draw(); return; }
+  var b = e.target.closest('[data-act]');
+  if (!b) return;
+  var i = +b.dataset.i, x = b.dataset.x, u = DB.users[i], r = DB.requests[i];
+  switch (b.dataset.act) {
+    case 'status':
+      var go = function () { run(b, 'adminSetStatus', [u.phone, x]); };
+      if (x === 'approved') go();
+      else show('<b>' + (x === 'blocked' ? 'حظر ' : 'رفض ') + esc(u.fullName) + '؟</b><p>مش هيقدر يستخدم التطبيق لحد ما ترجّعه.</p>', 'تأكيد', go);
+      break;
+    case 'mail': run(b, 'adminResendMail', [u.phone]); break;
+    case 'wa': run(b, 'adminSetWhatsapp', [$('wa').value]); break;
+    case 'device': run(b, 'adminDevice', [r.row, r.phone, x]); break;
+    case 'unbind':
+      var d = u.devices[+x];
+      show('<b>فك ربط ' + esc(d.name) + '؟</b><p>هيخرج من الحساب على الجهاز ده، وأول جهاز يسجّل دخول بعد كده هيتربط لوحده لو مفيش جهاز تاني.</p>', 'فك الربط', function () { run(b, 'adminDevice', [d.row, u.phone, 'remove']); });
+      break;
+    case 'renew': show('<b>تسجيل تجديد لـ ' + esc(u.fullName) + '؟</b><p>هيتسجل بتاريخ النهارده.</p>', 'تسجيل', function () { run(b, 'adminAddRenewal', [u.phone]); }); break;
+    case 'hist':
+      show('جارٍ التحميل...');
+      call('adminHistory', [x, u.phone], function (a) {
+        show('<b>' + (x === 'login' ? 'سجل الدخول' : 'سجل التجديد') + ' — ' + esc(u.fullName) + '</b>' + (a.length ? '<ul>' + a.map(function (o) { return '<li>' + esc(o.at) + ' ' + (RES[o.result] || esc(o.result)) + '</li>'; }).join('') + '</ul>' : '<p>مفيش حاجة متسجلة.</p>'));
+      });
+      break;
+    case 'cert':
+      var c = CERTS[i], f = function () { run(b, 'adminCertStatus', [c.serial, x]); };
+      if (x === 'valid') f(); else show('<b>إلغاء الشهادة ' + esc(c.serial) + '؟</b><p>أي حد يبحث عنها هيلاقيها ملغاة.</p>', 'إلغاء الشهادة', f);
+  }
+});
+$('q').addEventListener('input', draw);
+function login(err) {
+  $('nav').innerHTML = ''; $('q').hidden = true;
+  $('list').innerHTML = '<form class="card" id="lf" style="max-width:380px;margin:40px auto"><div class="name">' + (FIRST ? 'اختار باسورد اللوحة' : 'دخول لوحة التحكم') + '</div><p class="meta">' + (FIRST ? 'الباسورد اللي هتكتبه دلوقتي هو اللي هتدخل بيه كل مرة. 6 خانات على الأقل.' : 'اكتب الباسورد عشان تفتح اللوحة.') + '</p><input id="pw" type="password" class="ltr" autocomplete="' + (FIRST ? 'new-password' : 'current-password') + '" aria-label="الباسورد"><button class="gold" id="lb">' + (FIRST ? 'حفظ ودخول' : 'دخول') + '</button><p class="err" role="alert">' + esc(err || '') + '</p></form>';
+  $('pw').focus();
+  $('lf').onsubmit = function (e) {
+    e.preventDefault();
+    $('lb').disabled = true; $('lb').textContent = 'لحظة...';
+    api({ action: 'admin_login', password: $('pw').value }).then(function (k) { KEY = k; FIRST = false; try { sessionStorage.setItem('adm', k); } catch (x) {} start(); }, function (x) { login(x.message); });
+  };
+}
+function start() { $('list').innerHTML = '<div class="empty">جارٍ التحميل...</div>'; load(); }
+if (KEY) start(); else login();
 </script>
 </body>
 </html>
